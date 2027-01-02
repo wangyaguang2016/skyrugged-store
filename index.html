@@ -619,7 +619,7 @@ renderGrids();
   if(!input) return;
   var byId={};
   products.forEach(function(p){ byId[p.id]=p; });
-  function textOf(p){ return [p.id,p.sku,p.name,p.tagline,p.tag,p.title].filter(Boolean).join(' ').toLowerCase(); }
+  function textOf(p){ return [p.id,p.sku,p.name].filter(Boolean).join(' ').toLowerCase(); }
   function apply(){
     var q=input.value.trim().toLowerCase(), visible=0;
     var cards=document.querySelectorAll('.card[data-id]');
