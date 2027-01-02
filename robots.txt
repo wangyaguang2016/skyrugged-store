@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rugged.geaoglobal.com/sitemap.xml
