@@ -150,6 +150,11 @@ body.cookie-open .wa-fab{bottom:118px}
   .grid{grid-template-columns:repeat(2,1fr)}
   .foot-grid{grid-template-columns:1fr}
 }
+.search-box{position:relative;max-width:520px;margin:0 auto}
+.search-box svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#86868b;pointer-events:none}
+#searchInput{width:100%;padding:13px 16px 13px 46px;border:1px solid #d2d2d7;border-radius:14px;font-size:15px;background:#f5f5f7;color:#1d1d1f;outline:none;box-sizing:border-box}
+#searchInput:focus{border-color:#0071e3;background:#fff}
+.search-empty{text-align:center;color:#86868b;padding:24px 0 0;margin:0}
 </style>
 </head>
 <body>
@@ -201,6 +206,14 @@ body.cookie-open .wa-fab{bottom:118px}
       </div>
     </div>
   </section>
+
+  <section id="searchbar"><div class="wrap">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="text" placeholder="Search model or name…" autocomplete="off" aria-label="Search model or name">
+    </div>
+    <p class="search-empty" id="searchEmpty" hidden>No models match your search.</p>
+  </div></section>
 
   <section class="cat" id="handheld"><div class="wrap">
     <div class="sec-head"><div><h2>Handheld PDAs</h2><p>Compact rugged terminals with barcode scanning, NFC and 4G for warehousing, retail and field data collection.</p></div><span class="count" id="count-handheld"></span></div>
@@ -600,6 +613,33 @@ document.addEventListener("click", e=>{
   gaEvent('start_inquiry', {channel, location, product_id:'', product_name:'', product_category:''});
 });
 renderGrids();
+(function(){
+  var input=document.getElementById('searchInput');
+  var empty=document.getElementById('searchEmpty');
+  if(!input) return;
+  var byId={};
+  products.forEach(function(p){ byId[p.id]=p; });
+  function textOf(p){ return [p.id,p.sku,p.name,p.tagline,p.tag,p.title].filter(Boolean).join(' ').toLowerCase(); }
+  function apply(){
+    var q=input.value.trim().toLowerCase(), visible=0;
+    var cards=document.querySelectorAll('.card[data-id]');
+    cards.forEach(function(card){
+      var p=byId[card.dataset.id];
+      var ok=!q||(p&&textOf(p).indexOf(q)>=0);
+      card.style.display=ok?'':'none';
+      if(ok) visible++;
+    });
+    var secs={};
+    cards.forEach(function(c){ var s=c.closest('section'); if(s) secs[(s.id||'sec')]=s; });
+    Object.keys(secs).forEach(function(k){
+      var sec=secs[k], v=0;
+      sec.querySelectorAll('.card[data-id]').forEach(function(c){ if(c.style.display!=='none') v++; });
+      sec.style.display=v?'':'none';
+    });
+    if(empty) empty.hidden=!(q&&visible===0);
+  }
+  input.addEventListener('input', apply);
+})();
 document.getElementById("year").textContent = new Date().getFullYear();
 </script>
 
